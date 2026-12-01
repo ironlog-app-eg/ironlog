@@ -12,6 +12,7 @@ function addExToActive(ids){ids.forEach(id=>S.active.entries.push(newEntry(id,3)
 function libRefresh(){const l=$('#liblist');if(l)l.innerHTML=libList(tabSeg.lib)}
 const ACT={
  tab:el=>setTab(el.dataset.i),
+ setpage:()=>{pushLayer(vSettings)},
  back:()=>{window.__back()},
  sheetclose:()=>closeSheet(),
  cb:el=>{const f=ACTCB[+el.dataset.i];closeSheet();f&&f()},
@@ -97,6 +98,7 @@ const ACT={
  import:()=>{$('#impf').value='';$('#impf').click()},
  erase:()=>confirmSheet(_('Erase all data?','تمسح كل البيانات؟'),_('Workouts, programs and body logs will be deleted. Back up first.','التمارين والبرامج وسجل الجسم هيتمسحوا. خد نسخة الأول.'),_('Erase everything','امسح كله'),()=>{const l=S.set;localStorage.setItem(KEY+'.prev',JSON.stringify(S));S=defState();S.set=l;save();keepOn();refresh()},1)
 };
+Object.assign(ACT,NACT);
 let NEWEX={};
 function vNewEx(){const c=(arr,cur,a,lab)=>`<div class="chips" style="margin-top:0">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" data-a="${a}" data-i="${k}">${lab(k)}</button>`).join('')}</div>`;
   return `<div class="page">${navbar(_('New exercise','تمرين جديد'),{left:`<button class="nbtn" data-a="back">${_('Cancel','إلغاء')}</button>`,right:`<button class="nbtn b" data-a="nex_save">${_('Save','حفظ')}</button>`})}<div style="height:10px"></div>
@@ -109,6 +111,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='libq'){tabSeg.lib.q=t.value;libRefresh();return}
   if(t.id==='pkq'){PK.q=t.value;$('#pklist').innerHTML=pkList();return}
+  if(t.dataset&&t.dataset.pf){PROFD[t.dataset.pf]=t.value;const pv=document.getElementById('pfprev');if(pv)pv.innerHTML=profPrev();return}
+  if(t.id==='fq'){FPK.q=t.value;const fl=$('#flist');if(fl)fl.innerHTML=foodList();return}
+  if(t.id==='fqty'){if(QTY){const v=parseFloat(String(t.value).replace(',','.'));QTY.q=isNaN(v)?0:v;qtyPaint()}return}
   if(t.dataset&&t.dataset.f&&S.active){const s=S.active.entries[+t.dataset.i].sets[+t.dataset.j];const f=t.dataset.f;let v=t.value.replace(',','.');
     if(f==='w'){const n=iW(v);s.w=v===''?'':(isNaN(n)?'':n)}else{const n=parseFloat(v);s.r=v===''?'':(isNaN(n)?'':n)}
     if(s.done){s.done=false;s.pr=[];t.closest('.set').classList.remove('done')}save()}});
