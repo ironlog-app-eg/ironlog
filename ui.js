@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- layers ---------- */
-let tab='workout';const tabSeg={progress:'ov',lib:{q:'',g:'all',eq:[],fav:false}};
+let tab='workout';const tabSeg={progress:'ov',lib:{q:'',g:'all',eq:[],fav:false},nut:{off:0}};
 const layers=[];
 function navbar(title,o){o=o||{};return `<div class="nbar"><div style="min-width:60px;display:flex">${o.left||''}</div><div class="ttl">${esc(title||'')}</div><div style="min-width:60px;display:flex;justify-content:flex-end;gap:6px">${o.right||''}</div></div>`}
 const backBtn=(lbl)=>`<button class="nbtn" data-a="back">${ic('back')}<span>${lbl||''}</span></button>`;
@@ -15,11 +15,11 @@ function topPage(){const l=layers[layers.length-1];return l?l.el:$('#tabs-root')
 window.__back=function(){const sh=[...document.querySelectorAll('#layers>.layer')].pop();if(sh&&sh.querySelector('.sheetc')){sh.remove();return true}
   if(layers.length){popLayer();return true}return false};
 /* ---------- tabs ---------- */
-const TABS=[['workout','dumb',['Workout','التمرين']],['lib','list',['Exercises','التمارين']],['prog','folder',['Programs','برامجي']],['progress','chart',['Progress','التقدم']],['settings','gear',['Settings','الإعدادات']]];
+const TABS=[['workout','dumb',['Workout','التمرين']],['lib','list',['Exercises','التمارين']],['prog','folder',['Programs','برامجي']],['nut','flame',['Nutrition','التغذية']],['progress','chart',['Progress','التقدم']]];
 function renderTabbar(){$('#tabbar').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="tab" data-i="${t[0]}">${ic(t[1])}<span>${t[2][AR()?1:0]}</span></button>`).join('')}
 const tabScroll={};
 function renderTab(){const r=$('#tabs-root');const old=r.firstElementChild;if(old)tabScroll[r.dataset.tab]=old.scrollTop;const cs=r.dataset.tab===tab?chipsSave(r):[];
-  const fn={workout:vHome,lib:vLib,prog:vPrograms,progress:vProgress,settings:vSettings}[tab];r.innerHTML=fn();r.dataset.tab=tab;const n=r.firstElementChild;if(n)n.scrollTop=tabScroll[tab]||0;chipsRestore(r,cs);renderTabbar()}
+  const fn={workout:vHome,lib:vLib,prog:vPrograms,nut:vNutrition,progress:vProgress,settings:vSettings}[tab];r.innerHTML=fn();r.dataset.tab=tab;const n=r.firstElementChild;if(n)n.scrollTop=tabScroll[tab]||0;chipsRestore(r,cs);renderTabbar()}
 function setTab(t){if(t===tab){const n=$('#tabs-root').firstElementChild;n&&n.scrollTo({top:0,behavior:'smooth'});return}tab=t;layers.length=0;$('#layers').innerHTML='';renderTab();renderMini()}
 /* ---------- rows ---------- */
 function row(o){const ico=o.icon?`<div class="ic" style="background:${o.color||'var(--ac)'}">${ic(o.icon)}</div>`:(o.html||'');
@@ -29,9 +29,10 @@ const sec=t=>`<div class="sec">${t}</div>`;
 function weekStats(){const now=Date.now(),from=now-7*864e5;const ws=S.workouts.filter(w=>w.start>=from);return{n:ws.length,vol:ws.reduce((a,w)=>a+wVol(w),0),dur:ws.reduce((a,w)=>a+(w.end-w.start)/1000,0)}}
 function vHome(){const a=S.active;const ws=weekStats();const rec=sortedW().slice(0,4);
   const need=S.workouts.length&&Date.now()-S.set.lastBackup>14*864e5;
-  return `<div class="page"><div class="large">${_('Workout','التمرين')}</div>
+  return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Workout','التمرين')}</div><button class="ib" data-a="setpage" style="margin-top:14px">${ic('gear')}</button></div>
   <div class="hero"><h3>${a?_('Workout in progress','في تمرين شغال'):_('Ready to train?','جاهز تتمرن؟')}</h3><p>${a?esc(a.name)+' · '+a.entries.length+' '+_('exercises','تمرين'):_('Start empty or pick a day from your programs.','ابدأ تمرين فاضي أو اختار يوم من برامجك.')}</p><button class="btn" data-a="${a?'openw':'startempty'}">${ic(a?'play':'plus')}${a?_('Resume','كمّل'):_('Start empty workout','ابدأ تمرين')}</button></div>
-  ${need?`<button class="card" data-a="tab" data-i="settings" style="width:100%;margin-top:12px;display:flex;gap:10px;align-items:center;text-align:start;background:rgba(255,159,10,.14)"><span style="color:#ff9f0a">${ic('ul',22)}</span><span style="flex:1;font-size:14px">${_('No backup for 2+ weeks. Tap to back up your data.','مفيش نسخة احتياطية بقالك أسبوعين. دوس وخد نسخة.')}</span></button>`:''}
+  ${need?`<button class="card" data-a="setpage" style="width:100%;margin-top:12px;display:flex;gap:10px;align-items:center;text-align:start;background:rgba(255,159,10,.14)"><span style="color:#ff9f0a">${ic('ul',22)}</span><span style="flex:1;font-size:14px">${_('No backup for 2+ weeks. Tap to back up your data.','مفيش نسخة احتياطية بقالك أسبوعين. دوس وخد نسخة.')}</span></button>`:''}
+  ${homeNutCard()}
   ${sec(_('This week','الأسبوع ده'))}<div class="stats"><div class="stat"><b class="num">${ws.n}</b><span>${_('Workouts','تمارين')}</span></div><div class="stat"><b class="num">${nf(dW(ws.vol))}</b><span>${_('Volume','الحجم')} (${uW()})</span></div><div class="stat"><b class="num">${fmtMin(ws.dur)}</b><span>${_('Time','الوقت')}</span></div></div>
   ${sec(_('My programs','برامجي'))}${S.programs.some(p=>p.days.length)?S.programs.map(p=>`<div class="grp" style="margin-bottom:10px"><div class="row" style="min-height:40px"><b>${esc(p.name)}</b></div>${p.days.map(d=>row({t:esc(d.name),st:d.items.length+' '+_('exercises','تمرين'),a:'daystart',i:p.id,j:d.id,end:`<span class="pill" style="color:var(--ac)">${_('Start','ابدأ')}</span>`})).join('')}</div>`).join(''):`<div class="grp">${row({icon:'folder',t:_('Create your first program','اعمل أول برنامج ليك'),st:_('Pick exercises per muscle and save them','اختار تمارين لكل عضلة واحفظها'),a:'tab',i:'prog',chev:1})}</div>`}
   ${rec.length?sec(_('Recent workouts','آخر التمارين'))+`<div class="grp">${rec.map(w=>row({t:esc(w.name),st:fDate(w.start)+' · '+fmtMin((w.end-w.start)/1000)+' · '+wSets(w)+' '+_('sets','سيت'),a:'wdet',i:w.id,chev:1})).join('')}</div>`:''}
@@ -90,7 +91,7 @@ const TPL=[
  {n:['Empty program','برنامج فاضي'],d:[]}];
 /* ---------- PROGRESS ---------- */
 function vProgress(){const sg=tabSeg.progress;
-  return `<div class="page"><div class="large">${_('Progress','التقدم')}</div><div class="seg"><button class="${sg==='ov'?'on':''}" data-a="pseg" data-i="ov">${_('Overview','نظرة عامة')}</button><button class="${sg==='ex'?'on':''}" data-a="pseg" data-i="ex">${_('Exercises','التمارين')}</button><button class="${sg==='body'?'on':''}" data-a="pseg" data-i="body">${_('Body','الجسم')}</button></div><div style="height:6px"></div>
+  return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Progress','التقدم')}</div><button class="ib" data-a="setpage" style="margin-top:14px">${ic('gear')}</button></div><div class="seg"><button class="${sg==='ov'?'on':''}" data-a="pseg" data-i="ov">${_('Overview','نظرة عامة')}</button><button class="${sg==='ex'?'on':''}" data-a="pseg" data-i="ex">${_('Exercises','التمارين')}</button><button class="${sg==='body'?'on':''}" data-a="pseg" data-i="body">${_('Body','الجسم')}</button></div><div style="height:6px"></div>
   ${sg==='ov'?vOverview():sg==='ex'?vExList():vBody()}</div>`}
 function monthCal(){const now=new Date(),y=now.getFullYear(),m=now.getMonth();const first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate();const days=new Set(S.workouts.map(w=>dayKey(w.start)));
   const wd=AR()?['س','ح','ن','ث','ر','خ','ج']:['M','T','W','T','F','S','S'];const off=AR()?(first.getDay()+1)%7:(first.getDay()+6)%7;let h=wd.map(x=>`<div class="hd">${x}</div>`).join('');
@@ -142,7 +143,9 @@ function vWDet(id){const w=S.workouts.find(x=>x.id===id);if(!w)return `<div clas
   ${w.entries.map(en=>{const e=exById(en.ex);return `<div class="sec" style="display:flex;justify-content:space-between;text-transform:none;font-size:15px;color:var(--tx);font-weight:600"><span data-a="exd" data-i="${en.ex}" style="color:var(--ac)">${esc(exName(e))}</span></div><div class="grp">${en.sets.filter(s=>s.done).map((s,i)=>`<div class="row" style="min-height:42px"><span class="no" style="width:26px;height:26px;border-radius:7px;background:var(--fill);display:grid;place-items:center;font-size:13px;font-weight:600">${s.warm?'W':i+1}</span><span class="num" style="flex:1;font-weight:600">${fmtSet(e,s)} ${e.log==='w'?uW():''}</span>${s.pr&&s.pr.length?`<span class="pr">${ic('trophy',11)} PR</span>`:''}</div>`).join('')}</div>${en.note?`<div class="muted" style="margin:6px 4px">${esc(en.note)}</div>`:''}`}).join('')}</div>`}
 /* ---------- SETTINGS ---------- */
 function vSettings(){const s=S.set;const sw=(k)=>`<div class="sw ${s[k]?'on':''}"></div>`;
-  return `<div class="page"><div class="large">${_('Settings','الإعدادات')}</div>
+  const pc=profCalc();
+  return `<div class="page">${navbar('',{left:backBtn()})}<div class="large">${_('Settings','الإعدادات')}</div>
+  ${sec(_('You','انت'))}<div class="grp">${row({icon:'flame',color:'#ff9f0a',t:_('Profile & calorie target','بياناتك وهدف الكالوري'),st:pc?nf(pc.target)+' '+_('kcal','كالوري')+' · '+pc.pro+' '+_('g protein','جم بروتين'):_('Not set up yet','لسه مظبوطش'),a:'profpage',chev:1})}</div>
   <div class="grp"><div class="row"><div class="g t">${_('Language','اللغة')}</div><div class="seg" style="width:160px"><button class="${s.lang==='ar'?'on':''}" data-a="setlang" data-i="ar">العربية</button><button class="${s.lang==='en'?'on':''}" data-a="setlang" data-i="en">English</button></div></div>
   <div class="row"><div class="g t">${_('Appearance','المظهر')}</div><div class="seg" style="width:186px"><button class="${s.theme==='auto'?'on':''}" data-a="settheme" data-i="auto">${_('Auto','تلقائي')}</button><button class="${s.theme==='light'?'on':''}" data-a="settheme" data-i="light">${_('Light','فاتح')}</button><button class="${s.theme==='dark'?'on':''}" data-a="settheme" data-i="dark">${_('Dark','غامق')}</button></div></div>
   <div class="row"><div class="g t">${_('Weight unit','وحدة الوزن')}</div><div class="seg" style="width:120px"><button class="${s.unit==='kg'?'on':''}" data-a="setunit" data-i="kg">${_('kg','كجم')}</button><button class="${s.unit==='lb'?'on':''}" data-a="setunit" data-i="lb">lb</button></div></div></div>
@@ -150,5 +153,5 @@ function vSettings(){const s=S.set;const sw=(k)=>`<div class="sw ${s[k]?'on':''}
   ${row({t:_('Keep screen on','خلّي الشاشة منوّرة'),a:'settog',i:'keepOn',end:sw('keepOn')})}${row({t:_('Timer sound','صوت التايمر'),a:'settog',i:'sound',end:sw('sound')})}${row({t:_('Vibration','الاهتزاز'),a:'settog',i:'vib',end:sw('vib')})}</div>
   ${sec(_('Data','البيانات'))}<div class="grp">${row({icon:'dl',color:'#0a84ff',t:_('Export backup','احفظ نسخة احتياطية'),st:s.lastBackup?_('Last: ','آخر نسخة: ')+fDate(s.lastBackup,{day:'numeric',month:'short',year:'numeric'}):_('Never backed up','لسه مفيش نسخة'),a:'export'})}
   ${row({icon:'ul',color:'#5e5ce6',t:_('Restore from backup','استرجع من نسخة'),a:'import'})}${row({icon:'trash',color:'#ff3b30',t:_('Erase all data','امسح كل البيانات'),a:'erase'})}</div>
-  <div class="muted" style="margin:14px 8px;line-height:1.6">${_('Everything is stored on this phone only. Back up before changing phones or clearing app data.','كل بياناتك محفوظة على الموبايل ده بس. خد نسخة احتياطية قبل ما تغيّر الموبايل أو تمسح بيانات التطبيق.')}<br>${_('Exercises: ','التمارين: ')}${EX.length} · v1.2.1</div>
+  <div class="muted" style="margin:14px 8px;line-height:1.6">${_('Everything is stored on this phone only. Back up before changing phones or clearing app data.','كل بياناتك محفوظة على الموبايل ده بس. خد نسخة احتياطية قبل ما تغيّر الموبايل أو تمسح بيانات التطبيق.')}<br>${_('Exercises: ','التمارين: ')}${EX.length} · ${_('Foods: ','أكلات: ')}${FOODS.length} · v1.3</div>
   <input type="file" id="impf" accept=".json,application/json,text/plain,*/*" style="display:none"></div>`}
