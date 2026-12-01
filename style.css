@@ -141,6 +141,28 @@ textarea{resize:none}
 .strk{position:relative;display:inline-block;max-width:100%;vertical-align:top}.strk::after{content:'';position:absolute;left:0;right:0;top:54%;height:1.5px;margin-top:-.75px;background:currentColor;border-radius:1px}
 html[lang=ar] .strk::after{top:59%}
 
+/* ---- nutrition & profile ---- */
+.daynav{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;gap:8px}
+.daynav b{font-size:16px;font-weight:600}
+.nutcard{padding:16px}
+.nutline{font-size:16px;line-height:1.35}
+.nutline b{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.nutline.over{color:var(--red)}
+.bar{height:8px;border-radius:5px;background:var(--fill);overflow:hidden;margin-top:10px}
+.bar.sm{height:6px;margin-top:6px}
+.bar .fill{height:100%;background:var(--ac);border-radius:5px;transition:width .25s}
+.bar .fill.over{background:var(--red)}
+.nutp{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin-top:13px}
+.addf .ic{background:var(--ac-soft);color:var(--ac)}
+.nutmin{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;text-align:start;margin-top:12px}
+.pfrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:.5px solid var(--sep)}
+.pfrow:first-child{border-top:0;padding-top:2px}
+.pfrow b{font-weight:600;white-space:nowrap}
+.pfrow.big b{font-size:22px}
+.pfrow span{color:var(--tx2);font-size:14.5px}
+.pfrow.big span{color:var(--tx);font-size:15px}
+.field .unit{color:var(--tx2);font-size:15px;flex:none}
+
 /* iPhone web app: system fonts, native strikethrough */
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
 html[lang=ar] body{font-family:-apple-system,"SF Arabic","SF Pro Text",system-ui,sans-serif}
