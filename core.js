@@ -5,9 +5,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* ---------- state ---------- */
 const KEY='gymapp.v1';
 let S;
-function defState(){return{v:1,set:{lang:'ar',theme:'auto',unit:'kg',rest:90,keepOn:true,sound:true,vib:true,lastBackup:0},programs:[],workouts:[],bw:[],meas:[],favs:[],custom:[],active:null}}
+function defState(){return{v:1,set:{lang:'ar',theme:'auto',unit:'kg',rest:90,keepOn:true,sound:true,vib:true,lastBackup:0},programs:[],workouts:[],bw:[],meas:[],favs:[],custom:[],active:null,prof:null,food:{custom:[],log:{}}}}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||defState()}catch(e){S=defState()}
-  const d=defState();S.set=Object.assign(d.set,S.set);for(const k in d)if(S[k]===undefined)S[k]=d[k]}
+  const d=defState();S.set=Object.assign(d.set,S.set);for(const k in d)if(S[k]===undefined)S[k]=d[k]
+  if(!S.food||typeof S.food!=='object')S.food={custom:[],log:{}};if(!Array.isArray(S.food.custom))S.food.custom=[];if(!S.food.log||typeof S.food.log!=='object')S.food.log={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(_('Storage full','المساحة ممتلئة'))}}
 load();
 const AR=()=>S.set.lang==='ar';
