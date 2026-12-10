@@ -1,6 +1,7 @@
 'use strict';
 function applyLook(){const s=S.set;document.documentElement.lang=s.lang;document.documentElement.dir=s.lang==='ar'?'rtl':'ltr';
-  const dark=s.theme==='dark'||(s.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);
+  const iron=s.theme==='iron';const dark=iron||s.theme==='dark'||(s.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('iron',iron);
   try{N&&N.bars(dark)}catch(e){}}
 matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyLook()});
 const A=()=>S.active;
@@ -83,6 +84,16 @@ const ACT={
  wmenu:el=>{const id=el.dataset.i;actionSheet('',[{label:_('Repeat this workout','كرر التمرين ده'),cb:()=>{const w=S.workouts.find(x=>x.id===id);if(S.active)return toast(_('Finish the current workout first','خلّص التمرين الحالي الأول'));popLayer();startWorkout(w.name,w.entries.map(en=>({ex:en.ex,sets:en.sets.filter(s=>!s.warm).length||3,reps:''})))}},{label:_('Delete workout','احذف التمرين'),danger:1,cb:()=>setTimeout(()=>confirmSheet(_('Delete this workout?','تحذف التمرين ده؟'),_('Records will be recalculated.','الأرقام القياسية هتتحسب تاني.'),_('Delete','حذف'),()=>{S.workouts=S.workouts.filter(w=>w.id!==id);save();popLayer();refresh()},1),250)}])},
  /* progress */
  pseg:el=>{tabSeg.progress=el.dataset.i;renderTab()},
+ wk:el=>{const n=(tabSeg.wk||0)+(+el.dataset.j);tabSeg.wk=Math.max(0,Math.min(104,n));renderTab()},
+ yr:el=>{tabSeg.yr=el.dataset.i;renderTab()},
+ /* cycle + deload */
+ cycon:el=>{const p=progById(el.dataset.i);p.cycle={on:3,off:1,start:dayStartMs()};save();refresh();toast(_('Cycle on: 3 training days + 1 rest day','الدورة اتشغلت: ٣ تمرين + يوم راحة'))},
+ cycoff:el=>confirmSheet(_('Turn the cycle off?','تقفل الدورة؟'),_('Your workouts and days stay as they are.','التمارين والأيام هتفضل زي ما هي.'),_('Turn off','اقفل'),()=>{const p=progById(el.dataset.i);delete p.cycle;save();refresh()},1),
+ cycstart:el=>confirmSheet(_('Start the cycle today?','تبدأ الدورة من النهاردة؟'),_('Today becomes the first day of the cycle.','النهاردة يبقى أول يوم في الدورة.'),_('Start','ابدأ'),()=>{const p=progById(el.dataset.i);p.cycle=p.cycle||{on:3,off:1};p.cycle.start=dayStartMs();save();refresh();toast(_('Cycle restarted','الدورة اتبدأت من جديد'))}),
+ cycset:el=>{const p=progById(el.dataset.i);const cur=p.cycle||{on:3,off:1};actionSheet(_('Cycle length','طول الدورة'),[[2,1],[3,1],[4,1],[5,1],[6,1]].map(o=>({label:o[0]+' '+_('training','تمرين')+' + '+o[1]+' '+_('rest','راحة'),cb:()=>{p.cycle={on:o[0],off:o[1],start:cur.start||dayStartMs()};save();refresh()}})))},
+ deloadack:el=>{const p=progById(el.dataset.i);p.deloadAt=Date.now();save();refresh();toast(_('Logged. Next deload in 6 weeks.','اتسجل. التخفيف الجاي بعد ٦ أسابيع.'))},
+ deloadsnooze:el=>{const p=progById(el.dataset.i);p.deloadAt=Date.now()-35*DAYMS;save();refresh();toast(_('Reminder in a week','هفكرك بعد أسبوع'))},
+ deloadrow:el=>{const p=progById(el.dataset.i);actionSheet(_('Deload week','أسبوع التخفيف'),[{label:_('Done this week','عملته الأسبوع ده'),cb:()=>{p.deloadAt=Date.now();save();refresh()}},{label:_('Remind me in a week','فاكرني بعد أسبوع'),cb:()=>{p.deloadAt=Date.now()-35*DAYMS;save();refresh()}}])},
  addbw:()=>{const last=S.bw.slice().sort((a,b)=>b.d-a.d)[0];promptSheet(_('Body weight','وزن الجسم')+' ('+uW()+')',last?dW(last.v):'','',v=>{const n=iW(v);if(!n||n<20||n>400)return toast(_('Invalid value','قيمة غلط'));S.bw=S.bw.filter(b=>dayKey(b.d)!==dayKey(Date.now()));S.bw.push({d:Date.now(),v:n});save();refresh()},1)},
  delbw:el=>confirmSheet(_('Delete this entry?','تحذف التسجيل ده؟'),'',_('Delete','حذف'),()=>{S.bw=S.bw.filter(b=>String(b.d)!==el.dataset.i);save();refresh()},1),
  addmeas:el=>{const k=el.dataset.i;const last=S.meas.filter(m=>m.vals[k]!=null).sort((a,b)=>b.d-a.d)[0];promptSheet(_('Measurement (cm)','المقاس (سم)'),last?last.vals[k]:'','',v=>{const n=parseFloat(v);if(!n||n<5||n>300)return toast(_('Invalid value','قيمة غلط'));S.meas.push({d:Date.now(),vals:{[k]:n}});save();refresh()},1)},
