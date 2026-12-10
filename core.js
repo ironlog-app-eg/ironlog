@@ -151,6 +151,23 @@ function deloadAnchor(p){return p.deloadAt||progStart(p)}
 function deloadDue(p){return Date.now()-deloadAnchor(p)>=42*DAYMS}
 function deloadWeeks(p){return Math.floor((Date.now()-deloadAnchor(p))/WEEKMS)}
 function weekStartMs(off){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-(off||0)*7);return d.getTime()}
-function muscleSets(from,to){const m={};S.workouts.filter(w=>w.start>=from&&w.start<to).forEach(w=>w.entries.forEach(en=>{const e=exById(en.ex);if(!e)return;const g=groupOf(e.p).k;m[g]=(m[g]||0)+doneSets(en).length}));return m}
+function muscleSets(from,to){const m={};S.workouts.filter(w=>w.start>=from&&w.start<to).forEach(w=>w.entries.forEach(en=>{const e=exById(en.ex);if(!e)return;const g=groupOf(e.p).k;if(g==='cardio')return;m[g]=(m[g]||0)+doneSets(en).length}));return m}
 
+/* ---------- calories burned: MET estimate ---------- */
+const MET={strength:6,isolation:3.5,bodyweight:5,cardio:7};
+const BIGG=['chest','back','quads','hamstrings','glutes','shoulders','fullbody'];
+function exKind(e){if(!e)return 'strength';if(e.p==='cardio'||e.log==='c')return 'cardio';if(e.eq==='bodyweight'||e.log==='b')return 'bodyweight';return BIGG.indexOf(groupOf(e.p).k)>=0?'strength':'isolation'}
+function bodyKg(){const p=S.prof?+S.prof.w:0;if(p>0)return p;const b=S.bw.slice().sort((a,b)=>b.d-a.d)[0];return b&&+b.v>0?+b.v:0}
+function burnKcal(w){const kg=bodyKg();if(!kg)return null;const mins=Math.max(0,(w.end-w.start)/60000);if(mins<1)return null;
+  const byK={};let tot=0;
+  (w.entries||[]).forEach(en=>{const n=doneSets(en).length;if(!n)return;const k=exKind(exById(en.ex));byK[k]=(byK[k]||0)+n;tot+=n});
+  if(!tot)return null;
+  let kc=0;for(const k in byK)kc+=MET[k]*kg*(mins/60)*(byK[k]/tot);
+  return kc}
+const r5=n=>Math.max(5,Math.round(n/5)*5);
+function burnRange(list){const ws=(list||[]).filter(w=>w&&(w.entries||[]).some(en=>doneSets(en).length));if(!ws.length)return null;
+  const kg=bodyKg();if(!kg)return{noWeight:1};
+  let kc=0,n=0;ws.forEach(w=>{const v=burnKcal(w);if(v!=null&&v>0){kc+=v;n++}});if(!n)return null;
+  return{lo:r5(kc*.85),hi:r5(kc*1.15),mid:r5(kc),kg:Math.round(kg*10)/10}}
+function volFmt(v){const x=dW(v);return x>=10000?Math.round(x/100)/10+'k':nf(x)}
 function weeksWord(n){if(AR()){if(n===1)return 'أسبوع';if(n===2)return 'أسبوعين';return n+' أسابيع'}return n===1?'1 week':n+' weeks'}
