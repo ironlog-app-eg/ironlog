@@ -45,7 +45,7 @@ function vNutrition(){const off=tabSeg.nut.off||0,pc=profCalc(),logs=dayLog(off)
     return sec((AR()?m[2]:m[1])+(its.length?' · <span class="num">'+nf(mk)+'</span> '+_('kcal','كالوري'):''))+
     `<div class="grp">${its.map(o=>row({t:esc(fdName(o.x)),st:(o.x.q===1?'':qtyStr(o.x.q)+' × ')+esc(fdServ(o.x))+' · <span class="num">'+nf(o.x.kcal*o.x.q)+'</span> '+_('kcal','كالوري'),a:'fitem',i:o.i,chev:1})).join('')}
     <button class="row addf" data-a="fadd" data-i="${m[0]}"><span class="ic">${ic('plus')}</span><div class="g"><div class="t" style="color:var(--ac)">${_('Add food','ضيف أكل')}</div></div></button></div>`}).join('');
-  const foot=pc?sec(_('Your target','هدفك'))+`<div class="grp">${row({icon:'flame',color:'#ff9f0a',t:goalLabel(),st:nf(pc.target)+' '+_('kcal','كالوري')+' · '+pc.pro+' '+_('g protein','جم بروتين'),a:'profpage',chev:1})}</div>`:'';
+  const foot=pc?sec(_('Your target','هدفك'))+`<div class="grp">${row({icon:'flame',color:'var(--ic-warm)',t:goalLabel(),st:nf(pc.target)+' '+_('kcal','كالوري')+' · '+pc.pro+' '+_('g protein','جم بروتين'),a:'profpage',chev:1})}</div>`:'';
   return `<div class="page"><div class="large">${_('Nutrition','التغذية')}</div>${nav}${card}${meals}${foot}
   <div class="muted" style="margin:16px 8px 0;line-height:1.5;font-size:12.5px">${_('Calories are estimates from your profile, not medical advice.','الأرقام تقديرية من بياناتك، مش نصيحة طبية.')}</div></div>`}
 function homeNutCard(){const pc=profCalc();if(!pc)return '';
