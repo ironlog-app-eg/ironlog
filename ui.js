@@ -32,6 +32,7 @@ function vHome(){const a=S.active;const ws=weekStats();const rec=sortedW().slice
   return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Workout','التمرين')}</div><button class="ib" data-a="setpage" style="margin-top:14px">${ic('gear')}</button></div>
   <div class="hero"><h3>${a?_('Workout in progress','في تمرين شغال'):_('Ready to train?','جاهز تتمرن؟')}</h3><p>${a?esc(a.name)+' · '+a.entries.length+' '+_('exercises','تمرين'):_('Start empty or pick a day from your programs.','ابدأ تمرين فاضي أو اختار يوم من برامجك.')}</p><button class="btn" data-a="${a?'openw':'startempty'}">${ic(a?'play':'plus')}${a?_('Resume','كمّل'):_('Start empty workout','ابدأ تمرين')}</button></div>
   ${need?`<button class="card" data-a="setpage" style="width:100%;margin-top:12px;display:flex;gap:10px;align-items:center;text-align:start;background:rgba(255,159,10,.14)"><span style="color:#ff9f0a">${ic('ul',22)}</span><span style="flex:1;font-size:14px">${_('No backup for 2+ weeks. Tap to back up your data.','مفيش نسخة احتياطية بقالك أسبوعين. دوس وخد نسخة.')}</span></button>`:''}
+  ${planCards()}
   ${homeNutCard()}
   ${sec(_('This week','الأسبوع ده'))}<div class="stats"><div class="stat"><b class="num">${ws.n}</b><span>${_('Workouts','تمارين')}</span></div><div class="stat"><b class="num">${nf(dW(ws.vol))}</b><span>${_('Volume','الحجم')} (${uW()})</span></div><div class="stat"><b class="num">${fmtMin(ws.dur)}</b><span>${_('Time','الوقت')}</span></div></div>
   ${sec(_('My programs','برامجي'))}${S.programs.some(p=>p.days.length)?S.programs.map(p=>`<div class="grp" style="margin-bottom:10px"><div class="row" style="min-height:40px"><b>${esc(p.name)}</b></div>${p.days.map(d=>row({t:esc(d.name),st:d.items.length+' '+_('exercises','تمرين'),a:'daystart',i:p.id,j:d.id,end:`<span class="pill" style="color:var(--ac)">${_('Start','ابدأ')}</span>`})).join('')}</div>`).join(''):`<div class="grp">${row({icon:'folder',t:_('Create your first program','اعمل أول برنامج ليك'),st:_('Pick exercises per muscle and save them','اختار تمارين لكل عضلة واحفظها'),a:'tab',i:'prog',chev:1})}</div>`}
@@ -75,6 +76,7 @@ function vPrograms(){return `<div class="page"><div style="display:flex;align-it
 const progById=id=>S.programs.find(p=>p.id===id);
 function vProg(pid){const p=progById(pid);if(!p)return `<div class="page">${navbar('',{left:backBtn()})}</div>`;
   return `<div class="page">${navbar('',{left:backBtn(_('Programs','برامجي')),right:`<button class="nbtn" data-a="progmenu" data-i="${pid}">${ic('dots')}</button>`})}<div class="large" style="font-size:28px">${esc(p.name)}</div>
+  ${cycleBlock(p)}
   ${p.days.length?`<div class="grp">${p.days.map((d,i)=>row({t:esc(d.name),st:d.items.length?d.items.slice(0,3).map(it=>esc(exName(exById(it.ex)))).join('، ')+(d.items.length>3?'…':''):_('No exercises yet','لسه مفيش تمارين'),a:'day',i:pid,j:d.id,chev:1,val:d.items.length})).join('')}</div>`:''}
   <button class="btn sec2" style="margin-top:14px" data-a="newday" data-i="${pid}">${ic('plus')}${_('Add day','ضيف يوم')}</button></div>`}
 function vDay(pid,did){const p=progById(pid);const d=p&&p.days.find(x=>x.id===did);if(!d)return `<div class="page">${navbar('',{left:backBtn()})}</div>`;
@@ -91,8 +93,8 @@ const TPL=[
  {n:['Empty program','برنامج فاضي'],d:[]}];
 /* ---------- PROGRESS ---------- */
 function vProgress(){const sg=tabSeg.progress;
-  return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Progress','التقدم')}</div><button class="ib" data-a="setpage" style="margin-top:14px">${ic('gear')}</button></div><div class="seg"><button class="${sg==='ov'?'on':''}" data-a="pseg" data-i="ov">${_('Overview','نظرة عامة')}</button><button class="${sg==='ex'?'on':''}" data-a="pseg" data-i="ex">${_('Exercises','التمارين')}</button><button class="${sg==='body'?'on':''}" data-a="pseg" data-i="body">${_('Body','الجسم')}</button></div><div style="height:6px"></div>
-  ${sg==='ov'?vOverview():sg==='ex'?vExList():vBody()}</div>`}
+  return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Progress','التقدم')}</div><button class="ib" data-a="setpage" style="margin-top:14px">${ic('gear')}</button></div><div class="seg"><button class="${sg==='ov'?'on':''}" data-a="pseg" data-i="ov">${_('Summary','ملخص')}</button><button class="${sg==='ex'?'on':''}" data-a="pseg" data-i="ex">${_('Exercises','التمارين')}</button><button class="${sg==='body'?'on':''}" data-a="pseg" data-i="body">${_('Body','الجسم')}</button><button class="${sg==='year'?'on':''}" data-a="pseg" data-i="year">${_('Year','سنة')}</button></div><div style="height:6px"></div>
+  ${sg==='ov'?vOverview():sg==='ex'?vExList():sg==='year'?vYear():vBody()}</div>`}
 function monthCal(){const now=new Date(),y=now.getFullYear(),m=now.getMonth();const first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate();const days=new Set(S.workouts.map(w=>dayKey(w.start)));
   const wd=AR()?['س','ح','ن','ث','ر','خ','ج']:['M','T','W','T','F','S','S'];const off=AR()?(first.getDay()+1)%7:(first.getDay()+6)%7;let h=wd.map(x=>`<div class="hd">${x}</div>`).join('');
   const order=AR()?[...Array(7).keys()]:[...Array(7).keys()];
@@ -105,9 +107,9 @@ function vOverview(){const ws=sortedW();const tot=ws.length;const vol=ws.reduce(
   const mk=Object.keys(mus).sort((a,b)=>mus[b]-mus[a]);const mm=Math.max(1,...Object.values(mus));
   const prs=[];ws.slice(0,15).forEach(w=>w.entries.forEach(en=>{en.sets.forEach(s=>{if(s.pr&&s.pr.length&&!prs.find(p=>p.ex===en.ex))prs.push({ex:en.ex,s,w})})}));
   return `<div class="stats" style="margin-top:6px"><div class="stat"><b class="num">${tot}</b><span>${_('Workouts','تمارين')}</span></div><div class="stat"><b class="num">${Math.round(dW(vol)/100)/10}k</b><span>${_('Volume','الحجم')} (${uW()})</span></div><div class="stat"><b class="num">${streak()}</b><span>${_('Week streak','أسابيع متتالية')}</span></div></div>
+  ${vWeekSets()}
   ${sec(new Date().toLocaleDateString(loc(),{month:'long',year:'numeric'}))}<div class="card">${monthCal()}</div>
   ${sec(_('Workouts per week','تمارين في الأسبوع'))}<div class="card">${barChart(weeks,labs)}</div>
-  ${mk.length?sec(_('Sets by muscle · 30 days','سيتات لكل عضلة · 30 يوم'))+`<div class="card">${mk.map(g=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px"><span style="width:96px;flex:none">${GROUPS.find(x=>x.k===g)[AR()?'ar':'en']}</span><div style="flex:1;height:10px;background:var(--fill);border-radius:5px;overflow:hidden;direction:ltr"><div style="width:${mus[g]/mm*100}%;height:100%;background:var(--ac);border-radius:5px"></div></div><span class="num" style="width:28px;text-align:end;color:var(--tx2)">${mus[g]}</span></div>`).join('')}</div>`:''}
   ${prs.length?sec(_('Recent records','آخر أرقام قياسية'))+`<div class="grp">${prs.slice(0,5).map(p=>row({icon:'trophy',color:'#ff9f0a',t:esc(exName(exById(p.ex))),st:fmtSet(exById(p.ex),p.s)+' · '+fDate(p.w.start),a:'exprog',i:p.ex,chev:1})).join('')}</div>`:''}
   ${tot?`<div class="grp" style="margin-top:18px">${row({icon:'cal',color:'#5e5ce6',t:_('Workout history','سجل التمارين'),val:tot,a:'history',chev:1})}</div>`:`<div class="empty">${ic('chart')}<br>${_('Your progress will show here after your first workout.','تقدمك هيظهر هنا بعد أول تمرين.')}</div>`}`}
 function streak(){let n=0;const now=new Date();const mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));let s=mon.getTime();
@@ -147,11 +149,68 @@ function vSettings(){const s=S.set;const sw=(k)=>`<div class="sw ${s[k]?'on':''}
   return `<div class="page">${navbar('',{left:backBtn()})}<div class="large">${_('Settings','الإعدادات')}</div>
   ${sec(_('You','انت'))}<div class="grp">${row({icon:'flame',color:'#ff9f0a',t:_('Profile & calorie target','بياناتك وهدف الكالوري'),st:pc?nf(pc.target)+' '+_('kcal','كالوري')+' · '+pc.pro+' '+_('g protein','جم بروتين'):_('Not set up yet','لسه مظبوطش'),a:'profpage',chev:1})}</div>
   <div class="grp"><div class="row"><div class="g t">${_('Language','اللغة')}</div><div class="seg" style="width:160px"><button class="${s.lang==='ar'?'on':''}" data-a="setlang" data-i="ar">العربية</button><button class="${s.lang==='en'?'on':''}" data-a="setlang" data-i="en">English</button></div></div>
-  <div class="row"><div class="g t">${_('Appearance','المظهر')}</div><div class="seg" style="width:186px"><button class="${s.theme==='auto'?'on':''}" data-a="settheme" data-i="auto">${_('Auto','تلقائي')}</button><button class="${s.theme==='light'?'on':''}" data-a="settheme" data-i="light">${_('Light','فاتح')}</button><button class="${s.theme==='dark'?'on':''}" data-a="settheme" data-i="dark">${_('Dark','غامق')}</button></div></div>
+  <div class="row" style="flex-direction:column;align-items:stretch;gap:9px;padding-block:12px"><div class="t">${_('Appearance','المظهر')}</div><div class="seg" style="width:100%"><button class="${s.theme==='auto'?'on':''}" data-a="settheme" data-i="auto">${_('Auto','تلقائي')}</button><button class="${s.theme==='light'?'on':''}" data-a="settheme" data-i="light">${_('Light','فاتح')}</button><button class="${s.theme==='dark'?'on':''}" data-a="settheme" data-i="dark">${_('Dark','غامق')}</button><button class="${s.theme==='iron'?'on':''}" data-a="settheme" data-i="iron">Iron</button></div></div>
   <div class="row"><div class="g t">${_('Weight unit','وحدة الوزن')}</div><div class="seg" style="width:120px"><button class="${s.unit==='kg'?'on':''}" data-a="setunit" data-i="kg">${_('kg','كجم')}</button><button class="${s.unit==='lb'?'on':''}" data-a="setunit" data-i="lb">lb</button></div></div></div>
   ${sec(_('Workout','التمرين'))}<div class="grp">${row({t:_('Default rest timer','وقت الراحة'),val:`<span class="num">${fmtDur(s.rest)}</span>`,a:'setrest',chev:1})}
   ${row({t:_('Keep screen on','خلّي الشاشة منوّرة'),a:'settog',i:'keepOn',end:sw('keepOn')})}${row({t:_('Timer sound','صوت التايمر'),a:'settog',i:'sound',end:sw('sound')})}${row({t:_('Vibration','الاهتزاز'),a:'settog',i:'vib',end:sw('vib')})}</div>
   ${sec(_('Data','البيانات'))}<div class="grp">${row({icon:'dl',color:'#0a84ff',t:_('Export backup','احفظ نسخة احتياطية'),st:s.lastBackup?_('Last: ','آخر نسخة: ')+fDate(s.lastBackup,{day:'numeric',month:'short',year:'numeric'}):_('Never backed up','لسه مفيش نسخة'),a:'export'})}
   ${row({icon:'ul',color:'#5e5ce6',t:_('Restore from backup','استرجع من نسخة'),a:'import'})}${row({icon:'trash',color:'#ff3b30',t:_('Erase all data','امسح كل البيانات'),a:'erase'})}</div>
-  <div class="muted" style="margin:14px 8px;line-height:1.6">${_('Everything is stored on this phone only. Back up before changing phones or clearing app data.','كل بياناتك محفوظة على الموبايل ده بس. خد نسخة احتياطية قبل ما تغيّر الموبايل أو تمسح بيانات التطبيق.')}<br>${_('Exercises: ','التمارين: ')}${EX.length} · ${_('Foods: ','أكلات: ')}${FOODS.length} · v1.3</div>
+  <div class="muted" style="margin:14px 8px;line-height:1.6">${_('Everything is stored on this phone only. Back up before changing phones or clearing app data.','كل بياناتك محفوظة على الموبايل ده بس. خد نسخة احتياطية قبل ما تغيّر الموبايل أو تمسح بيانات التطبيق.')}<br>${_('Exercises: ','التمارين: ')}${EX.length} · ${_('Foods: ','أكلات: ')}${FOODS.length} · v1.4</div>
   <input type="file" id="impf" accept=".json,application/json,text/plain,*/*" style="display:none"></div>`}
+
+
+/* ---------- plan: home cards ---------- */
+function planCards(){
+  let h='';
+  S.programs.forEach(p=>{if(!p.days.length||!deloadDue(p))return;
+    const wk=deloadWeeks(p);
+    h+=`<div class="card dlcard" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:flex-start"><span class="ic" style="background:#ff7a1a">${ic('down')}</span><div style="flex:1;min-width:0"><b>${_('Deload week','أسبوع تخفيف')}</b><div class="muted" style="margin-top:3px;line-height:1.45">${esc(p.name)} · ${weeksWord(wk)} ${_('on this program','على البرنامج')}. ${_('Lighten the weights 40-50% this week and drop 1-2 sets per exercise.','خفف الأوزان 40–50% الأسبوع ده وقلل سيت أو اتنين لكل تمرين.')}</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn sec2" style="padding:10px;font-size:15px" data-a="deloadack" data-i="${p.id}">${_('Done this week','عملته الأسبوع ده')}</button><button class="btn sec2" style="padding:10px;font-size:15px" data-a="deloadsnooze" data-i="${p.id}">${_('Remind me in a week','فاكرني بعد أسبوع')}</button></div></div>`});
+  S.programs.filter(p=>p.days.length&&cycleOn(p)).forEach(p=>{h+=todayCard(p)});
+  return h}
+function todayCard(p){const c=cycleInfo(p);const sub=`${_('Cycle','الدورة')} ${c.on}+${c.off}`+(S.programs.length>1?' · '+esc(p.name):'');
+  if(c.trainedToday)return `<div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center"><span class="ic" style="background:var(--ac)">${ic('check')}</span><div style="flex:1;min-width:0"><b>${_('Done for today','خلصت النهاردة')}</b><div class="muted">${c.nextDay?_('Next: ','الجاي: ')+esc(c.nextDay.name)+' · '+relDay(c.nextAt):_('Rest day','يوم راحة')} · ${sub}</div></div></div>`;
+  if(c.restToday)return `<div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center"><span class="ic" style="background:var(--fill);color:var(--tx2)">${ic('pause')}</span><div style="flex:1;min-width:0"><b>${_('Rest day today','النهاردة يوم راحة')}</b><div class="muted">${_('Next: ','الجاي: ')}<b style="color:var(--ac)">${esc(c.nextDay?c.nextDay.name:'—')}</b> · ${relDay(c.nextAt)} · ${sub}</div></div></div>`;
+  const d=c.todayDay;
+  return `<div class="card" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center"><span class="ic" style="background:var(--ac)">${ic('dumb')}</span><div style="flex:1;min-width:0"><b>${_('Today: ','النهاردة: ')}${esc(d?d.name:'')}</b><div class="muted">${sub}${d?' · '+d.items.length+' '+_('exercises','تمرين'):''}</div></div></div>${d?`<button class="btn" style="margin-top:12px;padding:12px" data-a="daystart" data-i="${p.id}" data-j="${d.id}">${ic('play')}${_('Start','ابدأ')}</button>`:''}</div>`}
+function cycleBlock(p){
+  if(!p.days.length)return '';
+  if(!cycleOn(p))return `<div class="grp" style="margin-bottom:12px">${row({icon:'repeat',color:'#ff7a1a',t:_('Training cycle','دورة التدريب'),st:_('3 training days + 1 rest day, counted inside the program','٣ أيام تمرين + يوم راحة، محسوبين جوه البرنامج'),a:'cycon',i:p.id,chev:1})}</div>`;
+  const c=cycleInfo(p);let slots='';
+  for(let k=0;k<c.len;k++){const d=c.dayAt(k),rest=c.isRest(k);
+    slots+=`<div class="slot ${rest?'rest':''} ${k===c.pos?'cur':''}">${rest?_('Rest','راحة'):esc(d?d.name:'?')}</div>`}
+  const st=c.trainedToday?_('Done today','خلصت النهاردة')+' · '+_('next: ','الجاي: ')+esc(c.nextDay?c.nextDay.name:'—')+' · '+relDay(c.nextAt)
+    :c.restToday?_('Rest day today','النهاردة يوم راحة')+' · '+_('next: ','الجاي: ')+esc(c.nextDay?c.nextDay.name:'—')+' · '+relDay(c.nextAt)
+    :_('Today: ','النهاردة: ')+esc(c.todayDay?c.todayDay.name:'');
+  const dw=deloadDue(p);
+  return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${_('Training cycle','دورة التدريب')}</b><span class="muted num">${c.on}+${c.off}</span></div><div class="slots">${slots}</div><div class="muted" style="margin-top:8px">${st}</div></div>
+  <div class="grp" style="margin-bottom:12px">${row({t:_('Cycle length','طول الدورة'),val:`<span class="num">${c.on}+${c.off}</span>`,a:'cycset',i:p.id,chev:1})}${row({t:_('Start the cycle today','ابدأ الدورة من النهاردة'),st:_('Resets which day comes next','بيظبط إنت فين في الدورة'),a:'cycstart',i:p.id})}${row({t:_('Deload week','أسبوع التخفيف'),st:dw?_('Due now','مستحق دلوقتي'):_('in ','بعد ')+weeksWord(Math.max(0,6-deloadWeeks(p))),a:'deloadrow',i:p.id,chev:1})}${row({t:_('Turn the cycle off','اقفل الدورة'),tc:'var(--red)',a:'cycoff',i:p.id})}</div>`}
+/* ---------- weekly sets per muscle ---------- */
+function vWeekSets(){
+  const off=tabSeg.wk||0,from=weekStartMs(off),to=from+WEEKMS,m=muscleSets(from,to);
+  const tot=Object.values(m).reduce((a,b)=>a+b,0),mx=Math.max(20,...Object.values(m));
+  const order=Object.keys(m).sort((a,b)=>m[b]-m[a]),inRange=order.filter(k=>m[k]>=10&&m[k]<=20).length;
+  const lbl=`${fDate(from,{day:'numeric',month:'short'})} – ${fDate(to-1,{day:'numeric',month:'short'})}`;
+  const nav=`<div class="daynav" style="margin:0 0 10px"><button class="ib" data-a="wk" data-j="1">${AR()?ic('chev'):ic('back')}</button><b class="num">${lbl}</b><button class="ib" data-a="wk" data-j="-1" style="${off<=0?'opacity:.25':''}">${AR()?ic('back'):ic('chev')}</button></div>`;
+  const bars=order.length?order.map(k=>{const v=m[k],g=GROUPS.find(x=>x.k===k),cls=v<10?'low':v>20?'high':'';
+    return `<div class="mrow"><span class="mn">${g?(AR()?g.ar:g.en):k}</span><div class="mtrack"><div class="mzone" style="left:${10/mx*100}%;width:${10/mx*100}%"></div><div class="mbar ${cls}" style="width:${Math.min(100,v/mx*100)}%"></div></div><span class="mnum num">${v}</span></div>`}).join('')
+    :`<div class="empty" style="padding:20px">${_('No sets logged this week yet','لسه مفيش سيتات متسجلة الأسبوع ده')}</div>`;
+  return `${sec(_('Sets per muscle · this week','سيتات كل عضلة · الأسبوع ده'))}<div class="card">${nav}<div class="muted" style="margin-bottom:10px;line-height:1.45">${_('Total','الإجمالي')} <b class="num" style="color:var(--tx)">${tot}</b> ${_('sets','سيت')} · ${_('target 10–20 per muscle','المدى المعقول 10–20 سيت لكل عضلة')}</div>${bars}</div>`}
+/* ---------- year progress ---------- */
+function yearRecords(from){const map={};
+  S.workouts.filter(w=>w.start>=from).forEach(w=>w.entries.forEach(en=>{const e=exById(en.ex);if(!e)return;
+    const ds=doneSets(en);if(!ds.length)return;const o=map[en.ex]||(map[en.ex]={ex:en.ex,n:0,best:null});o.n++;
+    ds.forEach(s=>{const v=setScore(e,s);if(!o.best||v>o.best.v)o.best={v,s,w}})}));
+  return Object.values(map).filter(o=>o.best).sort((a,b)=>b.n-a.n||b.best.v-a.best.v).slice(0,12)}
+function setScore(e,s){if(e.log==='t')return s.r||0;if(e.log==='c')return s.r||0;return e1rm(s.w||0,s.r||0)}
+function vYear(){
+  const rg=tabSeg.yr||'y',days=rg==='m'?30:rg==='q'?91:365,from=dayStartMs()-days*DAYMS;
+  const ws=S.workouts.filter(w=>w.start>=from),vol=ws.reduce((a,w)=>a+wVol(w),0),sets=ws.reduce((a,w)=>a+wSets(w),0);
+  const bw=S.bw.filter(b=>b.d>=from).sort((a,b)=>a.d-b.d),pts=bw.map(b=>({x:b.d,y:+dW(b.v)}));
+  const d0=bw.length?bw[0]:null,d1=bw.length?bw[bw.length-1]:null;
+  const diff=d0&&d1?Math.round((dW(d1.v)-dW(d0.v))*10)/10:0,recs=yearRecords(from);
+  const R=[['m',_('Month','شهر')],['q',_('3 months','٣ شهور')],['y',_('Year','سنة')]];
+  return `<div class="seg" style="margin:8px 0 4px">${R.map(r=>`<button class="${rg===r[0]?'on':''}" data-a="yr" data-i="${r[0]}">${r[1]}</button>`).join('')}</div>
+  <div class="stats" style="margin-top:8px"><div class="stat"><b class="num">${ws.length}</b><span>${_('Workouts','تمارين')}</span></div><div class="stat"><b class="num">${nf(dW(vol))}</b><span>${_('Volume','الحجم')} (${uW()})</span></div><div class="stat"><b class="num">${sets}</b><span>${_('Sets','سيتات')}</span></div></div>
+  ${sec(_('Body weight','وزن الجسم'))}<div class="card">${pts.length?`${lineChart('ybw',pts,{unit:uW()})}${bw.length>1?`<div class="muted" style="margin-top:8px;text-align:center">${_('Change: ','التغيير: ')}<b class="num" style="color:${diff>0?'var(--ac)':'var(--tx)'};direction:ltr">${diff>0?'+':''}${diff} ${uW()}</b> · ${fDate(d0.d,{day:'numeric',month:'short'})} → ${fDate(d1.d,{day:'numeric',month:'short'})}</div>`:''}`:`<div class="empty" style="padding:18px">${_('No body weight logged in this range','مفيش وزن جسم متسجل في المدى ده')}</div>`}<button class="btn sec2" style="margin-top:12px;padding:11px" data-a="addbw">${ic('plus')}${_('Log weight','سجّل الوزن')}</button></div>
+  ${recs.length?sec(_('Top records','أهم الأرقام القياسية'))+`<div class="grp">${recs.map(o=>{const e=exById(o.ex);return row({t:esc(exName(e)),st:o.n+' '+_('sessions','مرات')+' · '+fDate(o.best.w.start,{day:'numeric',month:'short',year:'2-digit'}),val:`<span class="num">${fmtSet(e,o.best.s)}</span>`,a:'exprog',i:o.ex,chev:1})}).join('')}</div>`:`<div class="empty">${ic('trophy')}<br>${_('Log a workout in this range to see your records.','سجّل تمرين في المدى ده عشان تشوف أرقامك.')}</div>`}
+  <div class="grp" style="margin-top:14px">${row({icon:'cal',color:'#5e5ce6',t:_('Workout history','سجل التمارين'),val:String(ws.length),a:'history',chev:1})}</div>`}
