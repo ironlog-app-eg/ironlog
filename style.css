@@ -72,8 +72,10 @@ html.dark .seg button.on{background:#636366}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .stat{background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--sh)}
-.stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.stat b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .stat span{font-size:12.5px;color:var(--tx2)}
+.stat em.dl{display:block;font-style:normal;font-size:11.5px;font-weight:600;margin-top:4px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat em.dl.up{color:var(--grn)}
 .card{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:var(--sh)}
 .hero{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6);position:relative;overflow:hidden}
 .hero h3{font-size:22px;font-weight:700}
@@ -109,7 +111,12 @@ html.dark .seg button.on{background:#636366}
 .field input,.field textarea{flex:1;background:none;border:0;outline:0;font:inherit;color:var(--tx);min-width:0;font-size:17px;text-align:end}
 .field label{color:var(--tx);flex:none}
 textarea{resize:none}
-.timer{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 6px 30px rgba(0,0,0,.28);z-index:8;display:flex;align-items:center;gap:12px;border:.5px solid var(--sep)}
+.timer{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 6px 30px rgba(0,0,0,.28);z-index:8;border:.5px solid var(--sep);max-width:calc(100% - 24px);overflow:hidden}
+.timer .tmain{display:flex;align-items:center;gap:12px;min-width:0}
+.timer .tinfo{flex:1;min-width:0}
+.timer .tacts{display:flex;gap:8px;margin-top:12px}
+.timer .tacts .pill{flex:1;min-width:0;padding:9px 6px;white-space:nowrap}
+.timer .tacts .pill.accent{background:var(--ac);color:#fff}
 .timer .big{font-size:30px;font-weight:700}
 .ring{width:54px;height:54px;flex:none}
 .pill{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border-radius:16px;background:var(--fill);font-weight:600;font-size:14px}
