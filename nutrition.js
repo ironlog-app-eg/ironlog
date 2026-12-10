@@ -40,17 +40,18 @@ function vNutrition(){const off=tabSeg.nut.off||0,pc=profCalc(),logs=dayLog(off)
     card=`<div class="card nutcard"><div class="nutline${over?' over':''}">${line}</div><div class="muted" style="font-size:13.5px;margin-top:3px">${_('Eaten','أكلت')} <span class="num">${nf(t.kcal)}</span> ${_('of','من')} <span class="num">${nf(pc.target)}</span> ${_('kcal','كالوري')}</div>
     <div class="bar"><div class="fill${over?' over':''}" style="width:${p1}%"></div></div>
     <div class="nutp"><span>${_('Protein','بروتين')}</span><span class="num">${t.pro} ${_('of','من')} ${pc.pro} ${_('g','جم')}</span></div><div class="bar sm"><div class="fill" style="width:${p2}%"></div></div></div>`}
+  const burn=burnCard(S.workouts.filter(w=>dkey(w.start)===dkey(d.getTime())));
   const meals=MEALS.map(m=>{const its=logs.map((x,i)=>({x,i})).filter(o=>o.x.meal===m[0]);
     const mk=Math.round(its.reduce((a,o)=>a+o.x.kcal*o.x.q,0));
     return sec((AR()?m[2]:m[1])+(its.length?' · <span class="num">'+nf(mk)+'</span> '+_('kcal','كالوري'):''))+
     `<div class="grp">${its.map(o=>row({t:esc(fdName(o.x)),st:(o.x.q===1?'':qtyStr(o.x.q)+' × ')+esc(fdServ(o.x))+' · <span class="num">'+nf(o.x.kcal*o.x.q)+'</span> '+_('kcal','كالوري'),a:'fitem',i:o.i,chev:1})).join('')}
     <button class="row addf" data-a="fadd" data-i="${m[0]}"><span class="ic">${ic('plus')}</span><div class="g"><div class="t" style="color:var(--ac)">${_('Add food','ضيف أكل')}</div></div></button></div>`}).join('');
   const foot=pc?sec(_('Your target','هدفك'))+`<div class="grp">${row({icon:'flame',color:'var(--ic-warm)',t:goalLabel(),st:nf(pc.target)+' '+_('kcal','كالوري')+' · '+pc.pro+' '+_('g protein','جم بروتين'),a:'profpage',chev:1})}</div>`:'';
-  return `<div class="page"><div class="large">${_('Nutrition','التغذية')}</div>${nav}${card}${meals}${foot}
+  return `<div class="page"><div class="large">${_('Nutrition','التغذية')}</div>${nav}${card}${burn}${meals}${foot}
   <div class="muted" style="margin:16px 8px 0;line-height:1.5;font-size:12.5px">${_('Calories are estimates from your profile, not medical advice.','الأرقام تقديرية من بياناتك، مش نصيحة طبية.')}</div></div>`}
 function homeNutCard(){const pc=profCalc();if(!pc)return '';
-  const t=nutSum(dayLog(0)),left=pc.target-t.kcal,over=left<0;
-  return `<button class="card nutmin" data-a="tab" data-i="nut"><div style="min-width:0"><div style="font-weight:600">${_('Calories today','كالوري النهاردة')}</div><div class="muted" style="font-size:13px;margin-top:2px">${over?_('over your target','زيادة عن هدفك'):_('left to eat','فاضل تاكلهم')}</div></div><div style="text-align:end;flex:none"><b class="num" style="font-size:24px;${over?'color:var(--red)':''}">${nf(Math.abs(left))}</b><div class="muted num" style="font-size:12px">${nf(t.kcal)} ${_('of','من')} ${nf(pc.target)}</div></div></button>`}
+  const t=nutSum(dayLog(0)),left=pc.target-t.kcal,over=left<0,pct=Math.min(100,Math.max(0,Math.round(t.kcal/pc.target*100)));
+  return `<button class="card nutmin" data-a="tab" data-i="nut" style="flex-direction:column;align-items:stretch;gap:10px;text-align:start"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><div style="font-weight:600">${_('Calories today','كالوري النهاردة')}</div><div class="muted" style="font-size:13px;margin-top:2px">${over?_('over your target','زيادة عن هدفك'):_('left to eat','فاضل تاكلهم')}</div></div><div style="text-align:end;flex:none"><b class="num" style="font-size:24px;${over?'color:var(--red)':''}">${nf(Math.abs(left))}</b><div class="muted num" style="font-size:12px">${nf(t.kcal)} ${_('of','من')} ${nf(pc.target)} · ${pct}%</div></div></div><div class="bar"><div class="fill${over?' over':''}" style="width:${pct}%"></div></div></button>`}
 /* ---------- profile ---------- */
 let PROFD=null;
 function profDraft(){if(!PROFD){const p=S.prof||{};const last=S.bw.slice().sort((a,b)=>b.d-a.d)[0];
