@@ -58,6 +58,7 @@ const iW=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace('
 const uW=()=>lb()?'lb':_('kg','كجم');
 const nf=n=>Math.round(n).toLocaleString('en-US');
 function fmtDur(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`}
+function fmtMinShort(s){const m=Math.round(s/60);if(m<60)return m+' '+_('min','د');const h=Math.floor(m/60),r=m%60;return AR()?h+'س '+String(r).padStart(2,'0')+'د':h+'h '+String(r).padStart(2,'0')+'m'}
 function fmtMin(s){const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} h`:`${m} ${_('min','د')}`}
 const fShort=t=>{const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)}
 const loc=()=>AR()?'ar-EG-u-nu-latn':'en-GB';
