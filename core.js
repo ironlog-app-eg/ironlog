@@ -5,12 +5,13 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* ---------- state ---------- */
 const KEY='gymapp.v1';
 let S;
-function defState(){return{v:1,set:{lang:'ar',theme:'auto',unit:'kg',rest:90,keepOn:true,sound:true,vib:true,lastBackup:0},programs:[],workouts:[],bw:[],meas:[],favs:[],custom:[],active:null,prof:null,food:{custom:[],log:{}}}}
+function defState(){return{v:2,set:{lang:'ar',theme:'auto',unit:'kg',rest:90,keepOn:true,sound:true,vib:true,lastBackup:0},programs:[],workouts:[],bw:[],meas:[],favs:[],custom:[],active:null,prof:null,food:{custom:[],log:{}}}}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||defState()}catch(e){S=defState()}
   const d=defState();S.set=Object.assign(d.set,S.set);for(const k in d)if(S[k]===undefined)S[k]=d[k]
   if(!S.food||typeof S.food!=='object')S.food={custom:[],log:{}};if(!Array.isArray(S.food.custom))S.food.custom=[];if(!S.food.log||typeof S.food.log!=='object')S.food.log={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(_('Storage full','المساحة ممتلئة'))}}
 load();
+(function migrate(){if(S.v>=2)return;S.programs.forEach(p=>{if(p.days&&p.days.length&&!p.cycle)p.cycle={on:3,off:1,start:dayStartMs()}});S.v=2;save()})();
 const AR=()=>S.set.lang==='ar';
 const _=(en,ar)=>AR()?ar:en;
 /* ---------- native bridge ---------- */
@@ -129,3 +130,27 @@ function chartTouch(e){const sv=e.target.closest('svg[data-chart]');if(!sv)retur
   document.getElementById('ro'+id).innerHTML=`<b style="font-size:22px;color:var(--tx)">${p.y}</b> ${c.o.unit||''} · ${fShort(p.x)}`}
 document.addEventListener('pointerdown',chartTouch);document.addEventListener('pointermove',e=>{if(e.buttons)chartTouch(e)});
 function barChart(vals,labels){const mx=Math.max(1,...vals);return `<div style="display:flex;align-items:flex-end;gap:8px;height:110px;direction:ltr">${vals.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px"><div style="width:100%;height:${Math.max(3,v/mx*84)}px;background:${v?'var(--ac)':'var(--fill)'};border-radius:5px 5px 2px 2px"></div><span style="font-size:10.5px;color:var(--tx2)">${labels[i]}</span></div>`).join('')}</div>`}
+
+/* ---------- plan: 3+1 cycle, weekly sets, deload ---------- */
+const DAYMS=864e5, WEEKMS=7*864e5;
+function dayStartMs(t){const d=new Date(t||Date.now());d.setHours(0,0,0,0);return d.getTime()}
+function progStart(p){if(p.cycle&&p.cycle.start)return p.cycle.start;let t=0;S.workouts.forEach(w=>{if(w.prog===p.id&&(!t||w.start<t))t=w.start});return t||dayStartMs()}
+function cycleOn(p){return !!(p.cycle&&+p.cycle.on>0)}
+function progWorkouts(p){return S.workouts.filter(w=>w.prog===p.id&&w.start>=progStart(p))}
+function cycleInfo(p){const on=Math.max(1,(p.cycle&&+p.cycle.on)||3),off=Math.max(0,p.cycle?+p.cycle.off:1),len=on+off;
+  const ws=progWorkouts(p),n=ws.length,t0=dayStartMs(),trainedToday=ws.some(w=>w.start>=t0),pos=n%len;
+  const isRest=k=>(k%len)>=on,dayAt=k=>p.days.length?p.days[(k%len)%p.days.length]:null;
+  const base=trainedToday?t0+DAYMS:t0;let k=pos,step=0;
+  while(isRest(k)&&step<len*2){k++;step++}
+  const nextDay=dayAt(k),nextAt=base+step*DAYMS;
+  const restToday=!trainedToday&&isRest(pos),todayDay=(!trainedToday&&!isRest(pos))?dayAt(pos):null;
+  return{on,off,len,n,pos,trainedToday,restToday,todayDay,nextDay,nextAt,dayAt,isRest,weeks:Math.floor((Date.now()-progStart(p))/WEEKMS)}}
+function relDay(ts){const d=Math.round((dayStartMs(ts)-dayStartMs())/DAYMS);
+  return d<=0?_('today','النهاردة'):d===1?_('tomorrow','بكره'):d===2?_('the day after tomorrow','بعد بكره'):fDateL(ts)}
+function deloadAnchor(p){return p.deloadAt||progStart(p)}
+function deloadDue(p){return Date.now()-deloadAnchor(p)>=42*DAYMS}
+function deloadWeeks(p){return Math.floor((Date.now()-deloadAnchor(p))/WEEKMS)}
+function weekStartMs(off){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-(off||0)*7);return d.getTime()}
+function muscleSets(from,to){const m={};S.workouts.filter(w=>w.start>=from&&w.start<to).forEach(w=>w.entries.forEach(en=>{const e=exById(en.ex);if(!e)return;const g=groupOf(e.p).k;m[g]=(m[g]||0)+doneSets(en).length}));return m}
+
+function weeksWord(n){if(AR()){if(n===1)return 'أسبوع';if(n===2)return 'أسبوعين';return n+' أسابيع'}return n===1?'1 week':n+' weeks'}
