@@ -19,7 +19,7 @@ const TABS=[['workout','dumb',['Workout','التمرين']],['lib','list',['Exer
 function renderTabbar(){$('#tabbar').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="tab" data-i="${t[0]}">${ic(t[1])}<span>${t[2][AR()?1:0]}</span></button>`).join('')}
 const tabScroll={};
 function renderTab(){const r=$('#tabs-root');const old=r.firstElementChild;if(old)tabScroll[r.dataset.tab]=old.scrollTop;const cs=r.dataset.tab===tab?chipsSave(r):[];
-  const fn={workout:vHome,lib:vLib,prog:vPrograms,nut:vNutrition,progress:vProgress,settings:vSettings}[tab];r.innerHTML=fn();r.dataset.tab=tab;const n=r.firstElementChild;if(n)n.scrollTop=tabScroll[tab]||0;chipsRestore(r,cs);renderTabbar()}
+  const fn={workout:vHome,lib:vLib,prog:vPrograms,nut:vNutrition,progress:vProgress,settings:vSettings}[tab];r.innerHTML=fn();r.dataset.tab=tab;const n=r.firstElementChild;if(n){n.scrollTop=tabScroll[tab]||0;const tb=n.querySelector('.tbar');if(tb){const f=()=>tb.classList.toggle('st',n.scrollTop>2);n.addEventListener('scroll',f,{passive:true});f()}}chipsRestore(r,cs);renderTabbar()}
 function setTab(t){if(t===tab){const n=$('#tabs-root').firstElementChild;n&&n.scrollTo({top:0,behavior:'smooth'});return}tab=t;layers.length=0;$('#layers').innerHTML='';renderTab();renderMini()}
 /* ---------- rows ---------- */
 function row(o){const ico=o.icon?`<div class="ic" style="background:${o.color||'var(--ac)'}">${ic(o.icon)}</div>`:(o.html||'');
@@ -37,7 +37,7 @@ function vHome(){const a=S.active;const w1=weekStatsAt(0),w0=weekStatsAt(1);cons
   const need=S.workouts.length&&Date.now()-S.set.lastBackup>14*864e5;
   const wl=fDate(weekStartMs(0),{day:'numeric',month:'short'})+' – '+fDate(weekStartMs(0)+WEEKMS-1,{day:'numeric',month:'short'});
   const anyProg=S.programs.some(p=>p.days.length);
-  return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Workout','التمرين')}</div><button class="ib" data-a="setpage" style="margin-top:14px">${ic('gear')}</button></div>
+  return `<div class="page"><div class="tbar"><div class="large">${_('Workout','التمرين')}</div><button class="ib" data-a="setpage">${ic('gear')}</button></div>
   <div class="hero"><h3>${a?_('Workout in progress','في تمرين شغال'):_('Ready to train?','جاهز تتمرن؟')}</h3><p>${a?esc(a.name)+' · '+a.entries.length+' '+_('exercises','تمرين'):_('Start empty or pick a day from your programs.','ابدأ تمرين فاضي أو اختار يوم من برامجك.')}</p><button class="btn" data-a="${a?'openw':'startempty'}">${ic(a?'play':'plus')}${a?_('Resume','كمّل'):_('Start empty workout','ابدأ تمرين')}</button></div>
   ${need?`<button class="card" data-a="setpage" style="width:100%;margin-top:12px;display:flex;gap:10px;align-items:center;text-align:start;background:var(--warn-bg)"><span style="color:var(--ic-warm)">${ic('ul',22)}</span><span style="flex:1;font-size:14px">${_('No backup for 2+ weeks. Tap to back up your data.','مفيش نسخة احتياطية بقالك أسبوعين. دوس وخد نسخة.')}</span></button>`:''}
   ${planCards()}
@@ -57,7 +57,7 @@ function exRow(e,o){o=o||{};const sel=o.sel;return `<button class="row ex" data-
 function chipsHtml(cur,a,extra){return `<div class="chips"><button class="chip ${cur==='all'?'on':''}" data-a="${a}" data-i="all">${_('All','الكل')}</button>${(extra||'')}${GROUPS.map(g=>`<button class="chip ${cur===g.k?'on':''}" data-a="${a}" data-i="${g.k}">${g[AR()?'ar':'en']}</button>`).join('')}</div>`}
 function libList(st){const l=filtered(st.q,st.g,st.eq,st.fav);return l.length?`<div class="grp">${l.map(e=>exRow(e)).join('')}</div>`:`<div class="empty">${ic('search')}<br>${_('No exercises found','مفيش تمارين')}</div>`}
 function vLib(){const st=tabSeg.lib;const n=allEx().length;
-  return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Exercises','التمارين')}</div><div style="display:flex;gap:8px"><button class="ib" data-a="eqfilter" style="${st.eq.length?'background:var(--ac);color:#fff':''}">${ic('filter')}</button><button class="ib" data-a="newex">${ic('plus')}</button></div></div>
+  return `<div class="page"><div class="tbar"><div class="large">${_('Exercises','التمارين')}</div><div style="display:flex;gap:8px"><button class="ib" data-a="eqfilter" style="${st.eq.length?'background:var(--ac);color:#fff':''}">${ic('filter')}</button><button class="ib" data-a="newex">${ic('plus')}</button></div></div>
   <div class="search">${ic('search')}<input id="libq" value="${esc(st.q)}" placeholder="${_('Search '+n+' exercises','دوّر في '+n+' تمرين')}" autocomplete="off"></div>
   ${chipsHtml(st.g,'libg',`<button class="chip ${st.fav?'on':''}" data-a="libfav">★ ${_('Favorites','المفضلة')}</button>${S.custom.length?`<button class="chip ${st.g==='custom'?'on':''}" data-a="libg" data-i="custom">${_('Mine','بتاعتي')}</button>`:''}`)}
   <div id="liblist" style="margin-top:8px">${libList(st)}</div></div>`}
@@ -81,7 +81,7 @@ function pkList(){const l=filtered(PK.q,PK.g,PK.eq,false);return l.length?`<div 
 function vPicker(){return `<div class="page nopad" style="padding:8px 16px 150px">${navbar(PK.title,{left:`<button class="nbtn" data-a="back">${_('Cancel','إلغاء')}</button>`,right:`<button class="nbtn b" data-a="pkdone">${_('Add','إضافة')}${PK.sel.length?' ('+PK.sel.length+')':''}</button>`})}
   <div style="height:8px"></div><div class="search">${ic('search')}<input id="pkq" value="${esc(PK.q)}" placeholder="${_('Search','بحث')}" autocomplete="off"></div>${chipsHtml(PK.g,'pkg')}<div id="pklist" style="margin-top:8px">${pkList()}</div></div>`}
 /* ---------- PROGRAMS ---------- */
-function vPrograms(){return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('My programs','برامجي')}</div><button class="ib" data-a="newprog">${ic('plus')}</button></div>
+function vPrograms(){return `<div class="page"><div class="tbar"><div class="large">${_('My programs','برامجي')}</div><button class="ib" data-a="newprog">${ic('plus')}</button></div>
   ${S.programs.length?S.programs.map(p=>`<div class="grp" style="margin-bottom:12px">${row({icon:'folder',color:'var(--ic-warm)',t:esc(p.name),st:p.days.length+' '+_('days','أيام')+' · '+p.days.reduce((a,d)=>a+d.items.length,0)+' '+_('exercises','تمرين'),a:'prog',i:p.id,chev:1})}</div>`).join(''):`<div class="empty">${ic('folder')}<br><b style="color:var(--tx);font-size:18px">${_('No programs yet','لسه مفيش برامج')}</b><br>${_('Build a program with days like Push / Pull / Legs and pick exercises for each muscle.','اعمل برنامج بأيام زي Push / Pull / Legs واختار تمارين لكل عضلة.')}<br><br><button class="btn" data-a="newprog" style="width:auto;display:inline-flex;padding:12px 24px">${_('New program','برنامج جديد')}</button></div>`}</div>`}
 const progById=id=>S.programs.find(p=>p.id===id);
 function vProg(pid){const p=progById(pid);if(!p)return `<div class="page">${navbar('',{left:backBtn()})}</div>`;
@@ -103,7 +103,7 @@ const TPL=[
  {n:['Empty program','برنامج فاضي'],d:[]}];
 /* ---------- PROGRESS ---------- */
 function vProgress(){const sg=tabSeg.progress;
-  return `<div class="page"><div style="display:flex;align-items:center;justify-content:space-between"><div class="large">${_('Progress','التقدم')}</div><button class="ib" data-a="setpage" style="margin-top:14px">${ic('gear')}</button></div><div class="seg"><button class="${sg==='ov'?'on':''}" data-a="pseg" data-i="ov">${_('Summary','ملخص')}</button><button class="${sg==='ex'?'on':''}" data-a="pseg" data-i="ex">${_('Exercises','التمارين')}</button><button class="${sg==='body'?'on':''}" data-a="pseg" data-i="body">${_('Body','الجسم')}</button><button class="${sg==='year'?'on':''}" data-a="pseg" data-i="year">${_('Year','سنة')}</button></div><div style="height:6px"></div>
+  return `<div class="page"><div class="tbar"><div class="large">${_('Progress','التقدم')}</div><button class="ib" data-a="setpage">${ic('gear')}</button></div><div class="seg"><button class="${sg==='ov'?'on':''}" data-a="pseg" data-i="ov">${_('Summary','ملخص')}</button><button class="${sg==='ex'?'on':''}" data-a="pseg" data-i="ex">${_('Exercises','التمارين')}</button><button class="${sg==='body'?'on':''}" data-a="pseg" data-i="body">${_('Body','الجسم')}</button><button class="${sg==='year'?'on':''}" data-a="pseg" data-i="year">${_('Year','سنة')}</button></div><div style="height:6px"></div>
   ${sg==='ov'?vOverview():sg==='ex'?vExList():sg==='year'?vYear():vBody()}</div>`}
 function monthCal(){const now=new Date(),y=now.getFullYear(),m=now.getMonth();const first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate();const days=new Set(S.workouts.map(w=>dayKey(w.start)));
   const wd=AR()?['س','ح','ن','ث','ر','خ','ج']:['M','T','W','T','F','S','S'];const off=AR()?(first.getDay()+1)%7:(first.getDay()+6)%7;let h=wd.map(x=>`<div class="hd">${x}</div>`).join('');
@@ -165,7 +165,7 @@ function vWDet(id){const w=S.workouts.find(x=>x.id===id);if(!w)return `<div clas
 /* ---------- SETTINGS ---------- */
 function vSettings(){const s=S.set;const sw=(k)=>`<div class="sw ${s[k]?'on':''}"></div>`;
   const pc=profCalc();
-  return `<div class="page">${navbar('',{left:backBtn()})}<div class="large">${_('Settings','الإعدادات')}</div>
+  return `<div class="page">${navbar(_('Settings','الإعدادات'),{left:backBtn()})}
   ${sec(_('You','انت'))}<div class="grp">${row({icon:'flame',color:'var(--ic-warm)',t:_('Profile & calorie target','بياناتك وهدف الكالوري'),st:pc?nf(pc.target)+' '+_('kcal','كالوري')+' · '+pc.pro+' '+_('g protein','جم بروتين'):_('Not set up yet','لسه مظبوطش'),a:'profpage',chev:1})}</div>
   <div class="grp"><div class="row"><div class="g t">${_('Language','اللغة')}</div><div class="seg" style="width:160px"><button class="${s.lang==='ar'?'on':''}" data-a="setlang" data-i="ar">العربية</button><button class="${s.lang==='en'?'on':''}" data-a="setlang" data-i="en">English</button></div></div>
   <div class="row" style="flex-direction:column;align-items:stretch;gap:9px;padding-block:12px"><div class="t">${_('Appearance','المظهر')}</div><div class="seg themes" style="width:100%"><button class="${s.theme==='auto'?'on':''}" data-a="settheme" data-i="auto">${_('Auto','تلقائي')}</button><button class="${s.theme==='light'?'on':''}" data-a="settheme" data-i="light">${_('Light','فاتح')}</button><button class="${s.theme==='dark'?'on':''}" data-a="settheme" data-i="dark">${_('Dark','غامق')}</button><button class="${s.theme==='iron'?'on':''}" data-a="settheme" data-i="iron">Iron</button><button class="${s.theme==='pink'?'on':''}" data-a="settheme" data-i="pink">Baby Pink</button></div></div>
