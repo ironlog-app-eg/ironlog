@@ -194,7 +194,7 @@ function vWeekSets(){
   const bars=order.length?order.map(k=>{const v=m[k],g=GROUPS.find(x=>x.k===k),cls=v<10?'low':v>20?'high':'';
     return `<div class="mrow"><span class="mn">${g?(AR()?g.ar:g.en):k}</span><div class="mtrack"><div class="mzone" style="left:${10/mx*100}%;width:${10/mx*100}%"></div><div class="mbar ${cls}" style="width:${Math.min(100,v/mx*100)}%"></div></div><span class="mnum num">${v}</span></div>`}).join('')
     :`<div class="empty" style="padding:20px">${_('No sets logged this week yet','لسه مفيش سيتات متسجلة الأسبوع ده')}</div>`;
-  return `${sec(_('Sets per muscle · this week','سيتات كل عضلة · الأسبوع ده'))}<div class="card">${nav}<div class="muted" style="margin-bottom:10px;line-height:1.45">${_('Total','الإجمالي')} <b class="num" style="color:var(--tx)">${tot}</b> ${_('sets','سيت')} · ${_('target 10–20 per muscle','المدى المعقول 10–20 سيت لكل عضلة')}</div>${bars}</div>`}
+  return `${sec(_('Sets per muscle · this week','سيتات كل عضلة · الأسبوع ده'))}<div class="card">${nav}<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px"><span class="muted">${_('Total','الإجمالي')} <b class="num" style="color:var(--tx)">${tot}</b> ${_('sets','سيت')}</span><span class="muted" style="font-size:12.5px;white-space:nowrap">${_('target 10–20 per muscle','المدى 10–20 لكل عضلة')}</span></div>${bars}</div>`}
 /* ---------- year progress ---------- */
 function yearRecords(from){const map={};
   S.workouts.filter(w=>w.start>=from).forEach(w=>w.entries.forEach(en=>{const e=exById(en.ex);if(!e)return;
