@@ -1,5 +1,15 @@
-const V='ironlog-v1.8';
-const FILES=['./','actions.js', 'core.js', 'data.js', 'foods.js', 'index.html', 'manifest.webmanifest', 'nutrition.js', 'pwa.js', 'style.css', 'ui.js', 'workout.js'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
+// Retired worker. It no longer caches anything: it wipes every old cache,
+// unregisters itself, and lets the page load fresh files from the network.
+// The app now registers sw2.js (see pwa2.js).
+self.addEventListener('install', function(){ self.skipWaiting(); });
+self.addEventListener('activate', function(e){
+  e.waitUntil((async function(){
+    try{ var ks=await caches.keys(); await Promise.all(ks.map(function(k){ return caches.delete(k); })); }catch(_){}
+    try{ await self.registration.unregister(); }catch(_){}
+    try{
+      var cs=await self.clients.matchAll({type:'window'});
+      cs.forEach(function(c){ try{ c.navigate(c.url); }catch(_){} });
+    }catch(_){}
+  })());
+});
+self.addEventListener('fetch', function(e){ e.respondWith(fetch(e.request)); });
