@@ -1,7 +1,7 @@
 'use strict';
 function applyLook(){const s=S.set;document.documentElement.lang=s.lang;document.documentElement.dir=s.lang==='ar'?'rtl':'ltr';
-  const iron=s.theme==='iron';const dark=iron||s.theme==='dark'||(s.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('iron',iron);
+  const iron=s.theme==='iron';const pink=s.theme==='pink';const dark=iron||s.theme==='dark'||(s.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('iron',iron);document.documentElement.classList.toggle('pink',pink);
   try{N&&N.bars(dark)}catch(e){}}
 matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyLook()});
 const A=()=>S.active;
